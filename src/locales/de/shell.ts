@@ -21,6 +21,7 @@ export const shell: Record<string, string> = {
   "Update to {version}": "Auf {version} aktualisieren",
   "Didn't work, try again": "Hat nicht geklappt, nochmal versuchen",
   "Restarts Fumen": "Startet Fumen neu",
+  "Opens the download page": "Öffnet die Download-Seite",
   "Wait for the beatmaps being added to lazer, then update.": "Warte, bis die Beatmaps in lazer sind, dann aktualisiere.",
   "The update's signature didn't match, so it wasn't installed.": "Die Signatur des Updates passte nicht, deshalb wurde es nicht installiert.",
   "Couldn't reach Fumen's update server. Check your connection.": "Fumens Update-Server war nicht erreichbar. Prüf deine Verbindung.",

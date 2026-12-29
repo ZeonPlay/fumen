@@ -20,6 +20,7 @@ mod keys;
 mod lazer;
 mod lazer_import;
 mod lazer_linux;
+mod linux_update;
 mod launch;
 mod storyboard;
 mod video;
@@ -1201,6 +1202,14 @@ async fn check_block(app: AppHandle, ask: bool) -> Result<Option<online::Block>>
     })
     .await
     .map_err(|e| Error::known("internal", e.to_string()))?
+}
+
+/// Linux: the version of a newer Fumen, when there is one (linux_update.rs).
+#[tauri::command]
+async fn newer_linux_version() -> Result<Option<String>> {
+    tauri::async_runtime::spawn_blocking(|| linux_update::newer(&osu_auth::Endpoints::default().site, env!("CARGO_PKG_VERSION")))
+        .await
+        .map_err(|e| Error::known("internal", e.to_string()))?
 }
 
 /// A picture of what Fumen shows right now, as a PNG: for feedback, when it's asked for there.
@@ -2707,6 +2716,7 @@ pub fn run() {
             media_base,
             open_inspector,
             system_info,
+            newer_linux_version,
             get_settings,
             library_care,
             update_settings,

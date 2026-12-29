@@ -173,6 +173,8 @@ export const api = {
   openInspector: () => invoke<void>("open_inspector"),
   /** Linux: the system for a performance report, as label and value pairs (empty elsewhere) */
   systemInfo: () => invoke<[string, string][]>("system_info"),
+  /** Linux: the version of a newer Fumen on the website, null when this is the latest */
+  newerLinuxVersion: () => invoke<string | null>("newer_linux_version"),
   closeCompanion: () => invoke<void>("close_companion"),
   fitCompanion: (height: number) => invoke<void>("fit_companion", { height }),
   showMain: () => invoke<void>("show_main"),

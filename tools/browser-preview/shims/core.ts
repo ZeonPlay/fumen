@@ -52,6 +52,9 @@ export async function invoke<T>(cmd: string, args: Record<string, unknown> = {},
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
       return next as T;
     }
+    // Linux: the same made-up version as shims/updater.ts
+    case "newer_linux_version":
+      return localStorage.getItem("fumen-preview-update") as T;
     case "check_block":
       return null as T;
     case "inspect_lazer_path":
