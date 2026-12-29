@@ -1,9 +1,11 @@
 /* updater.ts — Fumen's own updates. Releases are signed; the update itself (download, signature
  * check, Windows installer) is Tauri's updater plugin, which asks fumen.dertesti.dev for the
  * latest version. Fumen looks a little after it starts and then every few hours, never in a
- * development build unless asked; installing is always the player's call. */
+ * development build unless asked; installing is always the player's call. On Linux it only says
+ * that there's a newer one, and the button opens the page to get it from. */
 import { check, type Update } from "@tauri-apps/plugin-updater";
-import { asApiError, isLinux, isMac } from "./api";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { api, asApiError, isLinux, isMac } from "./api";
 import { t } from "./i18n";
 import { Emitter, events } from "./store";
 
@@ -37,15 +39,24 @@ function set(next: UpdateState): void {
 
 const busy = () => state.phase === "checking" || state.phase === "downloading" || state.phase === "installing";
 
+/** Looking for a newer Fumen: not on macOS yet. */
+export const canCheck = !isMac;
 /** Updating from within Fumen: Windows for now (the macOS and Linux builds aren't signed for it yet). */
 export const canUpdate = !isMac && !isLinux;
+/** how to get a new version on Linux: the AppImage, the .deb and the Arch command */
+const LINUX_PAGE = "https://fumen.dertesti.dev/linux";
 
 /** Asks whether there's a newer Fumen. Quiet about failures unless `manual`. */
 export async function checkForUpdate(manual = false): Promise<void> {
-  if (busy() || !canUpdate) return;
+  if (busy() || !canCheck) return;
   const before = state;
   set({ phase: "checking" });
   try {
+    if (!canUpdate) {
+      const version = await api.newerLinuxVersion();
+      set(version ? { phase: "available", version } : { phase: "current", at: Date.now() });
+      return;
+    }
     const update = await check({ timeout: 20_000 });
     pending = update;
     set(update ? { phase: "available", version: update.version, notes: update.body } : { phase: "current", at: Date.now() });
@@ -56,8 +67,13 @@ export async function checkForUpdate(manual = false): Promise<void> {
   }
 }
 
-/** Downloads the pending update and runs its installer; Fumen closes for it and opens again. */
+/** Downloads the pending update and runs its installer; Fumen closes for it and opens again.
+ *  Where Fumen can't install it, this opens the page to get it from. */
 export async function installUpdate(): Promise<void> {
+  if (!canUpdate) {
+    await openUrl(LINUX_PAGE).catch((e) => console.warn("[update] page", e));
+    return;
+  }
   const update = pending;
   if (!update || busy()) return;
   if (importing) {
@@ -98,7 +114,7 @@ export function downloadText(s: Extract<UpdateState, { phase: "downloading" }>):
 
 /** Looks for updates now and then (not in a development build). */
 export function initUpdater(): void {
-  if (import.meta.env.DEV || !canUpdate) return;
+  if (import.meta.env.DEV || !canCheck) return;
   setTimeout(() => void checkForUpdate(), FIRST_CHECK);
   setInterval(() => {
     if (state.phase === "idle" || state.phase === "current") void checkForUpdate();

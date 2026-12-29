@@ -152,8 +152,10 @@ export const settings: Record<string, string> = {
   "Fumen looks for updates when it starts and every few hours. Installing one restarts it.":
     "Fumen sucht beim Start und alle paar Stunden nach Updates. Eins zu installieren startet Fumen neu.",
   "Check for updates": "Nach Updates suchen",
-  "On Linux, Fumen doesn't update itself yet: install it again the way you did (the AppImage, the .deb or the Arch command from fumen.dertesti.dev).":
-    "Unter Linux aktualisiert sich Fumen noch nicht selbst: Installier es einfach nochmal so wie beim ersten Mal (AppImage, .deb oder der Arch-Befehl von fumen.dertesti.dev).",
+  "Fumen looks for updates when it starts and every few hours. On Linux you install them yourself.":
+    "Fumen sucht beim Start und alle paar Stunden nach Updates. Unter Linux installierst du sie selbst.",
+  "Fumen {version} is out. Install it the way you did before: the AppImage, the .deb or the Arch command.":
+    "Fumen {version} ist da. Installier es so wie beim letzten Mal: AppImage, .deb oder der Arch-Befehl.",
   Inspector: "Inspector",
   Open: "Öffnen",
   "Render test": "Rendertest",

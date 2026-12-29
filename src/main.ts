@@ -81,7 +81,7 @@ import { initGoals } from "./lib/goals-store";
 import { collectionMenu, newCollection } from "./views/actions";
 import { initHistory, mapIndexOf, syncIfStale } from "./lib/history";
 import { initCloudScores } from "./lib/cloud-scores";
-import { downloadText, initUpdater, installUpdate, updateEvents, type UpdateState } from "./lib/updater";
+import { canUpdate, downloadText, initUpdater, installUpdate, updateEvents, type UpdateState } from "./lib/updater";
 import { HistoryView } from "./views/history";
 import { HomeView } from "./views/home";
 import { SkillsView } from "./views/skills";
@@ -185,7 +185,7 @@ function renderSideUpdate(s: UpdateState): void {
         ? [t("Installing {version}", { version }), t("Fumen restarts")]
         : s.phase === "error"
           ? [t("Update to {version}", { version }), t("Didn't work, try again")]
-          : [t("Update to {version}", { version }), t("Restarts Fumen")];
+          : [t("Update to {version}", { version }), canUpdate ? t("Restarts Fumen") : t("Opens the download page")];
   sideUpdate.querySelector(".side-update-title")!.textContent = title;
   sideUpdate.querySelector(".side-update-sub")!.textContent = sub;
   sideUpdate.disabled = s.phase === "downloading" || s.phase === "installing";

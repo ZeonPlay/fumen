@@ -14,7 +14,7 @@ import { cloudEvents, cloudOn, cloudState, syncCloud } from "../lib/cloud-scores
 import { collectionEvents, fumenCollections, loadCollections, putIntoLazer, saveCollectionDb } from "../lib/collections";
 import { syncHistory } from "../lib/history";
 import { needOnline } from "../lib/consent";
-import { canUpdate, checkForUpdate, downloadText, installUpdate, updateEvents, updateState } from "../lib/updater";
+import { canCheck, canUpdate, checkForUpdate, downloadText, installUpdate, updateEvents, updateState } from "../lib/updater";
 import { describeScan, isScanning, runScan } from "../lib/scan";
 import { DEFAULT_ACCENT, events, flushPrefs, refreshStatus, setPrefs, store } from "../lib/store";
 import type { CloudSync, OsuAccount, UiPrefs } from "../lib/types";
@@ -715,17 +715,19 @@ export class SettingsView {
     const row = this.el.querySelector<HTMLElement>('[data-row="update"]');
     if (!row) return;
     const s = updateState();
-    let desc = t("Fumen looks for updates when it starts and every few hours. Installing one restarts it.");
+    let desc = canUpdate
+      ? t("Fumen looks for updates when it starts and every few hours. Installing one restarts it.")
+      : t("Fumen looks for updates when it starts and every few hours. On Linux you install them yourself.");
     let control = `<button class="btn s-update-check" type="button">${t("Check for updates")}</button>`;
-    if (!canUpdate) {
-      desc = isLinux
-        ? t("On Linux, Fumen doesn't update itself yet: install it again the way you did (the AppImage, the .deb or the Arch command from fumen.dertesti.dev).")
-        : t("On macOS, Fumen doesn't update itself yet: new versions are on fumen.dertesti.dev.");
+    if (!canCheck) {
+      desc = t("On macOS, Fumen doesn't update itself yet: new versions are on fumen.dertesti.dev.");
       control = "";
     } else if (s.phase === "checking") control = `<button class="btn" type="button" disabled>${t("Checking…")}</button>`;
     else if (s.phase === "current") desc = t("You have the latest version (checked {when}).", { when: relativeTime(s.at) });
     else if (s.phase === "available") {
-      desc = t("Fumen {version} is out. Installing it restarts Fumen.", { version: esc(s.version) });
+      desc = canUpdate
+        ? t("Fumen {version} is out. Installing it restarts Fumen.", { version: esc(s.version) })
+        : t("Fumen {version} is out. Install it the way you did before: the AppImage, the .deb or the Arch command.", { version: esc(s.version) });
       control = `<button class="btn btn-primary s-update-install" type="button">${icon("download")}<span>${t("Update to {version}", { version: esc(s.version) })}</span></button>`;
     } else if (s.phase === "downloading") {
       desc = t("Downloading Fumen {version}…", { version: esc(s.version) });
